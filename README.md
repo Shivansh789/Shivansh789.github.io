@@ -2,7 +2,7 @@
 
 Personal site of Shivansh Shrish Tripathi, AI Engineer. The page is a neural network you scroll through and click.
 
-- **3D network** (three.js): each section is a layer, scrolling is a forward pass, and nodes near the cursor light up.
+- **3D network** (three.js): scrolling is a forward pass through a stack of transformer-style blocks. Neurons are hexagonal cells that light up near the cursor, connections are shimmering S-curves, each layer sits in a hexagonal frame, a "residual stream" spine runs through every block with packets flowing along it, and faint skip arcs jump over a layer like residual connections.
 - **Explore the network**: what I do, what I build and what I use, as three layers of connected neurons. Click one and the signal travels along its connections, the neurons it reaches fire wave by wave, and the content it leads to opens below with links to hop onward.
 - **Fire the network**: pick a question and watch specific neurons fire layer by layer, with the camera pulled back to show the whole network side-on. The first question plays once when the section comes into view. The signal ends at one output neuron: the project that answers the question.
 

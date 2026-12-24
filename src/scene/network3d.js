@@ -58,17 +58,159 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
   const P = nodes.map((n) => new THREE.Vector3(n.x, n.y, n.z));
   const tex = sprite();
 
-  // --- edges: one colour per vertex so individual connections can light up
-  const linePos = new Float32Array(edges.length * 6);
-  edges.forEach((e, i) => linePos.set([P[e.a].x, P[e.a].y, P[e.a].z, P[e.b].x, P[e.b].y, P[e.b].z], i * 6));
-  const lineCol = new Float32Array(edges.length * 6);
+  // --- connections: smooth S-curves (cubic Béziers that leave and arrive along the signal direction),
+  //     drawn by a shader so a faint shimmer runs along them and fired ones can light up
+  const SEG = 8;
+  const VERTS = SEG * 2;
+  const ctrl = edges.map((e) => {
+    const mid = P[e.a].z + (P[e.b].z - P[e.a].z) * 0.5;
+    return [new THREE.Vector3(P[e.a].x, P[e.a].y, mid), new THREE.Vector3(P[e.b].x, P[e.b].y, mid)];
+  });
+  const v3 = new THREE.Vector3();
+  function bez(k, u, out) {
+    const A = P[edges[k].a];
+    const B = P[edges[k].b];
+    const [C1, C2] = ctrl[k];
+    const v = 1 - u;
+    const w0 = v * v * v;
+    const w1 = 3 * v * v * u;
+    const w2 = 3 * v * u * u;
+    const w3 = u * u * u;
+    out.x = w0 * A.x + w1 * C1.x + w2 * C2.x + w3 * B.x;
+    out.y = w0 * A.y + w1 * C1.y + w2 * C2.y + w3 * B.y;
+    out.z = w0 * A.z + w1 * C1.z + w2 * C2.z + w3 * B.z;
+    return out;
+  }
+  const edgePos = new Float32Array(edges.length * VERTS * 3);
+  const edgeT = new Float32Array(edges.length * VERTS);
+  const edgePhase = new Float32Array(edges.length * VERTS);
+  const edgeFireV = new Float32Array(edges.length * VERTS);
+  edges.forEach((_, k) => {
+    for (let sg = 0; sg < SEG; sg++) {
+      for (let end = 0; end < 2; end++) {
+        const u = (sg + end) / SEG;
+        bez(k, u, v3);
+        const i = k * VERTS + sg * 2 + end;
+        edgePos.set([v3.x, v3.y, v3.z], i * 3);
+        edgeT[i] = u;
+        edgePhase[i] = k * 0.73;
+      }
+    }
+  });
   const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePos, 3));
-  const colAttr = new THREE.BufferAttribute(lineCol, 3);
-  colAttr.setUsage(THREE.DynamicDrawUsage);
-  lineGeo.setAttribute('color', colAttr);
-  const lineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55 });
-  scene.add(new THREE.LineSegments(lineGeo, lineMat));
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(edgePos, 3));
+  lineGeo.setAttribute('aT', new THREE.BufferAttribute(edgeT, 1));
+  lineGeo.setAttribute('aPhase', new THREE.BufferAttribute(edgePhase, 1));
+  const fireAttr = new THREE.BufferAttribute(edgeFireV, 1);
+  fireAttr.setUsage(THREE.DynamicDrawUsage);
+  lineGeo.setAttribute('aFire', fireAttr);
+  const edgeMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uBase: { value: new THREE.Color() }, uFire: { value: new THREE.Color() }, uAlpha: { value: 0.3 } },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      attribute float aT;
+      attribute float aPhase;
+      attribute float aFire;
+      uniform float uTime;
+      varying float vI;
+      varying float vFire;
+      void main() {
+        vFire = aFire;
+        vI = 0.5 + 0.5 * sin(aT * 9.0 - uTime * 1.5 + aPhase);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 uBase;
+      uniform vec3 uFire;
+      uniform float uAlpha;
+      varying float vI;
+      varying float vFire;
+      void main() {
+        vec3 c = mix(uBase, uFire, vFire);
+        float a = mix(uAlpha * (0.45 + 0.9 * vI * vI), 1.0, vFire);
+        gl_FragColor = vec4(c, a);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const edgeLines = new THREE.LineSegments(lineGeo, edgeMat);
+  edgeLines.frustumCulled = false;
+  scene.add(edgeLines);
+
+  // --- each layer is a block: a double hexagonal frame and a faint slab, like a transformer block
+  const FRAME_R = 7.6;
+  const SQUASH = 0.8;
+  const framePos = [];
+  for (let l = 0; l < layers; l++) {
+    for (const r of [FRAME_R, FRAME_R - 0.5]) {
+      for (let i = 0; i < 6; i++) {
+        const a0 = (i / 6) * Math.PI * 2;
+        const a1 = ((i + 1) / 6) * Math.PI * 2;
+        framePos.push(Math.cos(a0) * r, Math.sin(a0) * r * SQUASH, -l * SPACING, Math.cos(a1) * r, Math.sin(a1) * r * SQUASH, -l * SPACING);
+      }
+    }
+  }
+  const frameGeo = new THREE.BufferGeometry();
+  frameGeo.setAttribute('position', new THREE.Float32BufferAttribute(framePos, 3));
+  const frameMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false });
+  scene.add(new THREE.LineSegments(frameGeo, frameMat));
+  const planes = new THREE.Group();
+  const planeMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.035, depthWrite: false, side: THREE.DoubleSide });
+  const planeGeo = new THREE.CircleGeometry(FRAME_R, 6);
+  for (let l = 0; l < layers; l++) {
+    const m = new THREE.Mesh(planeGeo, planeMat);
+    m.scale.y = SQUASH;
+    m.position.z = -l * SPACING - 0.01;
+    planes.add(m);
+  }
+  scene.add(planes);
+
+  // --- the residual stream: a spine through every block, with packets flowing forward along it
+  const SPINE_TOP = 6;
+  const spineLen = (layers - 1) * SPACING + SPINE_TOP + 6;
+  const spineGeo = new THREE.BufferGeometry();
+  spineGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, SPINE_TOP, 0, 0, SPINE_TOP - spineLen], 3));
+  const spineMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.32, depthWrite: false });
+  scene.add(new THREE.Line(spineGeo, spineMat));
+  const SPINE_PACKETS = 18;
+  const spinePos = new Float32Array(SPINE_PACKETS * 3);
+  const spinePacketGeo = new THREE.BufferGeometry();
+  spinePacketGeo.setAttribute('position', new THREE.BufferAttribute(spinePos, 3));
+  const spinePacketMat = new THREE.PointsMaterial({ size: 0.55, map: tex, transparent: true, depthWrite: false, sizeAttenuation: true });
+  const spinePoints = new THREE.Points(spinePacketGeo, spinePacketMat);
+  spinePoints.frustumCulled = false;
+  scene.add(spinePoints);
+
+  // --- skip connections: arcs that jump over a layer, like residual connections
+  const skipPos = [];
+  const SK = 14;
+  for (let l = 0; l < layers - 2; l++) {
+    for (let i = 0; i < NODES_PER_LAYER - 1; i++) {
+      const A = P[l * NODES_PER_LAYER + i];
+      const B = P[(l + 2) * NODES_PER_LAYER + i];
+      const dz = B.z - A.z;
+      const C1 = new THREE.Vector3(A.x * 1.5, A.y * 1.5, A.z + dz * 0.33);
+      const C2 = new THREE.Vector3(B.x * 1.5, B.y * 1.5, A.z + dz * 0.66);
+      let prev = null;
+      for (let k = 0; k <= SK; k++) {
+        const u = k / SK;
+        const v = 1 - u;
+        const p = new THREE.Vector3(
+          v * v * v * A.x + 3 * v * v * u * C1.x + 3 * v * u * u * C2.x + u * u * u * B.x,
+          v * v * v * A.y + 3 * v * v * u * C1.y + 3 * v * u * u * C2.y + u * u * u * B.y,
+          v * v * v * A.z + 3 * v * v * u * C1.z + 3 * v * u * u * C2.z + u * u * u * B.z,
+        );
+        if (prev) skipPos.push(prev.x, prev.y, prev.z, p.x, p.y, p.z);
+        prev = p;
+      }
+    }
+  }
+  const skipGeo = new THREE.BufferGeometry();
+  skipGeo.setAttribute('position', new THREE.Float32BufferAttribute(skipPos, 3));
+  const skipMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.1, depthWrite: false });
+  const skipLines = new THREE.LineSegments(skipGeo, skipMat);
+  skipLines.frustumCulled = false;
+  scene.add(skipLines);
 
   // --- nodes: one point cloud drawn as flat discs (much cheaper than a mesh per node);
   //     per-node colour and size carry activation and firing
@@ -101,10 +243,17 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
       }`,
     fragmentShader: `
       varying vec3 vColor;
+      float hexd(vec2 p) {
+        p = abs(p);
+        return max(p.x * 0.8660254 + p.y * 0.5, p.y);
+      }
       void main() {
-        float d = length(gl_PointCoord - 0.5);
-        if (d > 0.5) discard;
-        gl_FragColor = vec4(vColor, 1.0 - smoothstep(0.4, 0.5, d));
+        float d = hexd((gl_PointCoord - 0.5) * 2.3); // flat-topped hexagon, 1.0 at its edge
+        if (d > 1.0) discard;
+        float rim = smoothstep(0.55, 0.92, d);
+        float core = 1.0 - smoothstep(0.0, 0.3, d);
+        vec3 c = vColor * (0.5 + 0.5 * rim) + vColor * 0.55 * core;
+        gl_FragColor = vec4(c, 1.0 - smoothstep(0.9, 1.0, d));
         #include <colorspace_fragment>
       }`,
   });
@@ -164,6 +313,22 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     glowMat.color.copy(colors.b);
     fireMat.color.copy(colors.fire);
     glowMat.needsUpdate = pulseMat.needsUpdate = fireMat.needsUpdate = true;
+    // connections, blocks, spine and skip arcs
+    edgeMat.uniforms.uBase.value.copy(colors.edge);
+    edgeMat.uniforms.uFire.value.copy(colors.fire);
+    edgeMat.uniforms.uAlpha.value = colors.additive ? 0.34 : 0.6;
+    for (const m of [edgeMat, frameMat, planeMat, spineMat, skipMat, spinePacketMat]) {
+      m.blending = blending;
+      m.needsUpdate = true;
+    }
+    frameMat.color.copy(colors.b);
+    planeMat.color.copy(colors.b);
+    planeMat.opacity = colors.additive ? 0.035 : 0.05;
+    spineMat.color.copy(colors.a);
+    spinePacketMat.color.copy(colors.a);
+    skipMat.color.copy(colors.b);
+    skipMat.opacity = colors.additive ? 0.11 : 0.2;
+    frameMat.opacity = colors.additive ? 0.22 : 0.3;
   }
   readTheme();
 
@@ -184,6 +349,8 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     state.quality = level;
     renderer.setPixelRatio([maxDpr, Math.min(maxDpr, 0.75), 0.5][level]);
     glowPoints.visible = level === 0;
+    planes.visible = level === 0;
+    skipLines.visible = level < 2;
     state.activePulses = [PULSES, 40, 0][level];
     pulseGeo.setDrawRange(0, state.activePulses);
     pulsePoints.visible = level < 2;
@@ -278,11 +445,10 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
         p.e = out.length ? out[Math.floor(rng() * out.length)] : Math.floor(rng() * edges.length);
         p.t = 0;
       }
-      const a = P[edges[p.e].a];
-      const b = P[edges[p.e].b];
-      pulsePos[i * 3] = a.x + (b.x - a.x) * p.t;
-      pulsePos[i * 3 + 1] = a.y + (b.y - a.y) * p.t;
-      pulsePos[i * 3 + 2] = a.z + (b.z - a.z) * p.t;
+      bez(p.e, p.t, v3);
+      pulsePos[i * 3] = v3.x;
+      pulsePos[i * 3 + 1] = v3.y;
+      pulsePos[i * 3 + 2] = v3.z;
     }
     pulseGeo.attributes.position.needsUpdate = true;
 
@@ -299,11 +465,10 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
         firePos[i * 3 + 1] = -9999;
         continue;
       }
-      const a = P[edges[p.e].a];
-      const b = P[edges[p.e].b];
-      firePos[i * 3] = a.x + (b.x - a.x) * u;
-      firePos[i * 3 + 1] = a.y + (b.y - a.y) * u;
-      firePos[i * 3 + 2] = a.z + (b.z - a.z) * u;
+      bez(p.e, u, v3);
+      firePos[i * 3] = v3.x;
+      firePos[i * 3 + 1] = v3.y;
+      firePos[i * 3 + 2] = v3.z;
     }
     fireGeo.attributes.position.needsUpdate = true;
 
@@ -325,24 +490,25 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
       nodeColors[i * 3] = color.r;
       nodeColors[i * 3 + 1] = color.g;
       nodeColors[i * 3 + 2] = color.b;
-      nodeSizes[i] = 0.34 * nodeScale * (1 + 1.4 * f); // world-space diameter
+      nodeSizes[i] = 0.44 * nodeScale * (1 + 1.4 * f); // world-space diameter
     }
     nodeColorAttr.needsUpdate = true;
     nodeSizeAttr.needsUpdate = true;
 
-    // edge colours: dim base, bright when part of a fired path
-    const baseScale = colors.additive ? 0.3 : 0.55;
+    // connections: bright when part of a fired path (the shader does the colour and the shimmer)
     for (let e = 0; e < edges.length; e++) {
       fireEdge[e] = Math.max(floorEdge[e], fireEdge[e] - dt * 1.2);
-      const f = Math.min(1, fireEdge[e] * 1.4);
-      const r = colors.edge.r * baseScale + (colors.fire.r - colors.edge.r * baseScale) * f;
-      const g = colors.edge.g * baseScale + (colors.fire.g - colors.edge.g * baseScale) * f;
-      const b = colors.edge.b * baseScale + (colors.fire.b - colors.edge.b * baseScale) * f;
-      lineCol[e * 6] = lineCol[e * 6 + 3] = r;
-      lineCol[e * 6 + 1] = lineCol[e * 6 + 4] = g;
-      lineCol[e * 6 + 2] = lineCol[e * 6 + 5] = b;
+      edgeFireV.fill(Math.min(1, fireEdge[e] * 1.4), e * VERTS, (e + 1) * VERTS);
     }
-    colAttr.needsUpdate = true;
+    fireAttr.needsUpdate = true;
+    edgeMat.uniforms.uTime.value = t;
+
+    // residual stream: packets drift forward along the spine
+    for (let i = 0; i < SPINE_PACKETS; i++) {
+      const z = SPINE_TOP - (((reducedMotion ? 0 : t * 5) + (i * spineLen) / SPINE_PACKETS) % spineLen);
+      spinePos[i * 3 + 2] = z;
+    }
+    spinePacketGeo.attributes.position.needsUpdate = true;
 
     renderer.render(scene, camera);
   }

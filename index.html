@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shivansh Shrish Tripathi · AI Engineer</title>
+  <meta name="description" content="AI Engineer in Bengaluru building AI agents, RAG pipelines and MCP servers. Scroll through a neural network and train one in your browser." />
+  <meta name="theme-color" content="#05070d" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:title" content="Shivansh Shrish Tripathi · AI Engineer" />
+  <meta property="og:description" content="AI agents, RAG and MCP. Scroll through a neural network and train one in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://shivansh789.github.io/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="canonical" href="https://shivansh789.github.io/" />
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Person","name":"Shivansh Shrish Tripathi","jobTitle":"AI Engineer","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},"url":"https://shivansh789.github.io/","sameAs":["https://www.linkedin.com/in/shivansh-shrish-tripathi","https://github.com/Shivansh789"]}
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Shivansh Shrish Tripathi, back to top"><span class="logo" aria-hidden="true"></span>shivansh<span class="muted">.ai</span></a>
+    <div class="topbar-right">
+      <span id="layer-readout" class="readout" aria-live="polite"></span>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false">☾</button>
+    </div>
+  </header>
+
+  <nav class="layer-nav" aria-label="Sections, shown as layers of a neural network">
+    <ol id="layer-nav"></ol>
+  </nav>
+
+  <main id="main">
+    <section id="top" class="screen hero">
+      <div class="wrap">
+        <p class="eyebrow">AI Engineer · Bengaluru, India</p>
+        <h1>Shivansh<br /><span class="grad">Shrish Tripathi</span></h1>
+        <p class="lead">I build AI agents that do real work on real data: finding the root cause of a failed build, answering questions over Elasticsearch, and calling tools through the Model Context Protocol.</p>
+        <p class="principle"><span>The rule I design around</span> The model decides what to do and explains the result. <strong>Code does the counting.</strong></p>
+        <p class="cta">
+          <a class="btn primary" href="#projects">See what I build</a>
+          <a class="btn" href="#playground">Train a network</a>
+        </p>
+        <p class="hint" aria-hidden="true">Scroll to run a forward pass through the network ↓</p>
+      </div>
+    </section>
+
+    <section id="focus" class="screen">
+      <div class="wrap">
+        <p class="eyebrow">Layer 1 · Perception</p>
+        <h2>What I do</h2>
+        <p class="sub">Four areas I keep going back to.</p>
+        <div id="focus-grid" class="grid-4"></div>
+      </div>
+    </section>
+
+    <section id="projects" class="screen">
+      <div class="wrap narrow">
+        <p class="eyebrow">Layer 2 · Reasoning</p>
+        <h2>What I build</h2>
+        <p class="sub">Each project is a neuron. Click one to open it.</p>
+        <div id="project-list" class="project-list"></div>
+      </div>
+    </section>
+
+    <section id="connections" class="screen">
+      <div class="wrap">
+        <p class="eyebrow">Attention</p>
+        <h2>How it connects</h2>
+        <p class="sub">Darker cells mean a technology matters more to a project.</p>
+        <div class="card"><div id="attention-root" class="attn-wrap"></div></div>
+        <p id="attention-caption" class="caption" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="playground" class="screen">
+      <div class="wrap">
+        <p class="eyebrow">Training</p>
+        <h2>Train a network in your browser</h2>
+        <p class="sub">A small neural network, written from scratch in JavaScript with hand-coded backpropagation. Press <b>Train</b>, change the data or the architecture, and click the plot to add your own points. Hover the plot to see how the network responds at that spot.</p>
+        <div id="playground-root" class="card pg"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="screen">
+      <div class="wrap">
+        <p class="eyebrow">Output</p>
+        <h2>Let's talk</h2>
+        <p class="sub">I like talking about AI agents, context engineering, agent evaluation and MCP.</p>
+        <p class="cta">
+          <a class="btn primary" data-link="linkedin" rel="noopener" href="#">Connect on LinkedIn</a>
+          <a class="btn" data-link="github" rel="noopener" href="#">GitHub</a>
+        </p>
+        <div id="recognition" class="grid-3 card"></div>
+        <footer class="foot">© <span id="year"></span> Shivansh Shrish Tripathi</footer>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <p class="noscript">This page uses JavaScript for its animations and the training playground. Shivansh Shrish Tripathi is an AI Engineer in Bengaluru, India, building AI agents, RAG pipelines and MCP servers. LinkedIn: linkedin.com/in/shivansh-shrish-tripathi</p>
+  </noscript>
+</body>
+</html>

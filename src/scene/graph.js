@@ -1,5 +1,5 @@
 // The network's wiring, kept free of any 3D library so it can be unit-tested in Node.
-import { mulberry32 } from '../neural/mlp.js';
+import { mulberry32 } from '../util/rng.js';
 
 /** FNV-1a hash of a string, for turning labels into reproducible seeds. */
 export function hashString(str) {

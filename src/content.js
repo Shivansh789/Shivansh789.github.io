@@ -15,11 +15,8 @@ export const profile = {
 // One entry per page section. The 3D network has one layer per section.
 export const layers = [
   { id: 'top', label: 'Input', name: 'Hello' },
-  { id: 'focus', label: 'Layer 1', name: 'What I do' },
-  { id: 'projects', label: 'Layer 2', name: 'What I build' },
+  { id: 'explore', label: 'Layer 1', name: 'Explore the network' },
   { id: 'lab', label: 'Inference', name: 'Ask the network' },
-  { id: 'connections', label: 'Attention', name: 'How it connects' },
-  { id: 'playground', label: 'Training', name: 'Playground' },
   { id: 'contact', label: 'Output', name: "Let's talk" },
 ];
 
@@ -52,6 +49,7 @@ export const tech = ['Python', 'LLM APIs', 'Tool calling', 'Elasticsearch', 'Emb
 export const projects = [
   {
     id: 'log',
+    focus: ['agents'],
     name: 'Log analyzer',
     blurb: 'Root cause from a log too big for any context window.',
     problem: 'CI logs run to millions of tokens, far beyond what one model call can read.',
@@ -64,6 +62,7 @@ export const projects = [
   },
   {
     id: 'es',
+    focus: ['agents'],
     name: 'Elasticsearch chatbot',
     blurb: 'Ask CI/CD questions in plain language.',
     problem: 'Engineers wait on dashboards or ad-hoc requests to learn which stages fail and why.',
@@ -76,6 +75,7 @@ export const projects = [
   },
   {
     id: 'mcp',
+    focus: ['mcp', 'agents'],
     name: 'MCP servers',
     blurb: 'Structured access to data for any agent.',
     problem: 'Agents need safe, structured ways to search failures, find owners and read tickets.',
@@ -88,6 +88,7 @@ export const projects = [
   },
   {
     id: 'rag',
+    focus: ['rag'],
     name: 'Failure intelligence (RAG)',
     blurb: 'Find the last time this broke.',
     problem: "The fix for today's failure is usually in an old bug report nobody finds.",
@@ -100,6 +101,7 @@ export const projects = [
   },
   {
     id: 'quality',
+    focus: ['eval', 'rag', 'mcp'],
     name: 'Agent quality framework',
     blurb: 'Measure agents instead of trusting them.',
     problem: 'An agent that sounds right can still pick the wrong tool or invent facts.',

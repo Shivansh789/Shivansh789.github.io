@@ -1,10 +1,8 @@
 import './style.css';
 import { layers, profile, recognition } from './content.js';
 import { createScene } from './scene/network3d.js';
-import { mountAttention } from './ui/attention.js';
-import { mountFocus, mountProjects } from './ui/cards.js';
 import { mountLab } from './ui/lab.js';
-import { mountPlayground } from './ui/playground.js';
+import { mountMap } from './ui/map.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,9 +19,6 @@ const stored = (() => {
 root.dataset.theme = stored || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
 // ---------------------------------------------------------------- content
-mountFocus($('#focus-grid'));
-mountProjects($('#project-list'));
-mountAttention($('#attention-root'), $('#attention-caption'));
 $('#recognition').innerHTML = `
   <div><h3>Patents</h3><ul>${recognition.patents.map((p) => `<li><b>${p.id}</b> ${p.title}</li>`).join('')}</ul></div>
   <div><h3>Publications</h3><ul>${recognition.publications.map((p) => `<li><b>${p.venue}</b> ${p.title}</li>`).join('')}</ul></div>
@@ -54,12 +49,19 @@ const scene = createScene(canvas, { layers: layers.length, reducedMotion: reduce
 if (!scene) root.classList.add('no-webgl');
 
 const labIndex = layers.findIndex((l) => l.id === 'lab');
-function openProject(id) {
-  const head = document.querySelector(`[aria-controls="proj-${id}"]`);
-  if (!head) return;
-  if (head.getAttribute('aria-expanded') !== 'true') head.click();
-  head.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'center' });
-}
+// the map fires the matching neurons in the 3D network too, a short cascade through the layers in view
+const map = mountMap($('#map-root'), $('#map-panel'), {
+  reduced: reduced.matches,
+  onFire: (id) => {
+    if (!scene) return;
+    const l = Math.max(0, layers.findIndex((x) => x.id === 'explore'));
+    scene.fire({ seed: id, from: l, to: Math.min(l + 2, layers.length - 1), stepMs: 380 });
+  },
+});
+const openProject = (id) => {
+  document.getElementById('explore').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(() => map.open(`p:${id}`, { fromLink: true }), reduced.matches ? 0 : 450);
+};
 const lab = mountLab($('#lab-root'), { scene, reduced: reduced.matches, layerCount: layers.length, onOpenProject: openProject });
 
 let lastActive = -1;
@@ -112,13 +114,6 @@ nav.addEventListener('click', (e) => {
   document.getElementById(layers[Number(a.dataset.i)].id).scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
 });
 
-// ---------------------------------------------------------------- click a neuron: fire a short cascade through the layers in view
-document.addEventListener('click', (e) => {
-  const el = e.target.closest('.neuron, .project-head, .attn td, .attn th');
-  if (!el || !scene) return;
-  const l = Math.round(layerFloat());
-  scene.fire({ seed: `${el.textContent.trim().slice(0, 40)}|${l}`, from: l, to: Math.min(l + 2, layers.length - 1), stepMs: 380 });
-});
 let labPlayed = false;
 new IntersectionObserver(
   (entries) => {
@@ -129,10 +124,6 @@ new IntersectionObserver(
   },
   { threshold: 0.6 },
 ).observe($('#lab'));
-
-// ---------------------------------------------------------------- playground (runs only while visible)
-const playground = mountPlayground($('#playground-root'));
-new IntersectionObserver((entries) => playground.setVisible(entries.some((e) => e.isIntersecting)), { threshold: 0.05 }).observe($('#playground'));
 
 // ---------------------------------------------------------------- reveal on scroll
 const io = new IntersectionObserver(
@@ -146,7 +137,7 @@ const io = new IntersectionObserver(
   },
   { threshold: 0.12 },
 );
-document.querySelectorAll('.reveal, .neuron, .project').forEach((el) => io.observe(el));
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
 // ---------------------------------------------------------------- lite mode (smoother on computers without a GPU)
 const perf = $('#perf-toggle');
@@ -198,7 +189,6 @@ toggle.addEventListener('click', () => {
   }
   syncToggle();
   scene?.refreshTheme();
-  playground.refreshTheme();
 });
 syncToggle();
 

@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Shivansh Shrish Tripathi · AI Engineer</title>
-  <meta name="description" content="AI Engineer in Bengaluru building AI agents, RAG pipelines and MCP servers. Scroll through a neural network and train one in your browser." />
+  <meta name="description" content="AI Engineer in Bengaluru building AI agents, RAG pipelines and MCP servers. Scroll through a neural network and click neurons to explore." />
   <meta name="theme-color" content="#05070d" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta property="og:title" content="Shivansh Shrish Tripathi · AI Engineer" />
-  <meta property="og:description" content="AI agents, RAG and MCP. Scroll through a neural network and train one in your browser." />
+  <meta property="og:description" content="AI agents, RAG and MCP. Scroll through a neural network and click neurons to explore." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://shivansh789.github.io/" />
   <meta name="twitter:card" content="summary" />
@@ -44,28 +44,20 @@
         <p class="lead">I build AI agents that do real work on real data: finding the root cause of a failed build, answering questions over Elasticsearch, and calling tools through the Model Context Protocol.</p>
         <p class="principle"><span>The rule I design around</span> The model decides what to do and explains the result. <strong>Code does the counting.</strong></p>
         <p class="cta">
-          <a class="btn primary" href="#projects">See what I build</a>
-          <a class="btn" href="#playground">Train a network</a>
+          <a class="btn primary" href="#explore">Explore the network</a>
+          <a class="btn" href="#lab">Ask the network</a>
         </p>
         <p class="hint" aria-hidden="true">Scroll to run a forward pass through the network ↓</p>
       </div>
     </section>
 
-    <section id="focus" class="screen">
+    <section id="explore" class="screen">
       <div class="wrap">
         <p class="eyebrow">Layer 1 · Perception</p>
-        <h2>What I do</h2>
-        <p class="sub">Four areas I keep going back to.</p>
-        <div id="focus-grid" class="grid-4"></div>
-      </div>
-    </section>
-
-    <section id="projects" class="screen">
-      <div class="wrap narrow">
-        <p class="eyebrow">Layer 2 · Reasoning</p>
-        <h2>What I build</h2>
-        <p class="sub">Each project is a neuron. Click one to open it.</p>
-        <div id="project-list" class="project-list"></div>
+        <h2>Explore the network</h2>
+        <p class="sub">Everything here is connected: what I do, what I build and what I use. Click a neuron and watch the signal travel, then read what it leads to.</p>
+        <div id="map-root"></div>
+        <div id="map-panel" class="panel card" hidden role="region" aria-live="polite" aria-label="Details"></div>
       </div>
     </section>
 
@@ -77,25 +69,6 @@
           <p class="sub">Pick a question. Specific neurons fire layer by layer, and the signal comes out at one output neuron: the project that answers it.</p>
         </div>
         <div id="lab-root" class="lab-root"></div>
-      </div>
-    </section>
-
-    <section id="connections" class="screen">
-      <div class="wrap">
-        <p class="eyebrow">Attention</p>
-        <h2>How it connects</h2>
-        <p class="sub">Darker cells mean a technology matters more to a project.</p>
-        <div class="card"><div id="attention-root" class="attn-wrap"></div></div>
-        <p id="attention-caption" class="caption" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section id="playground" class="screen">
-      <div class="wrap">
-        <p class="eyebrow">Training</p>
-        <h2>Train a network in your browser</h2>
-        <p class="sub">A small neural network, written from scratch in JavaScript with hand-coded backpropagation. Press <b>Train</b>, change the data or the architecture, and click the plot to add your own points. Hover the plot to see how the network responds at that spot.</p>
-        <div id="playground-root" class="card pg"></div>
       </div>
     </section>
 
@@ -115,7 +88,7 @@
   </main>
 
   <noscript>
-    <p class="noscript">This page uses JavaScript for its animations and the training playground. Shivansh Shrish Tripathi is an AI Engineer in Bengaluru, India, building AI agents, RAG pipelines and MCP servers. LinkedIn: linkedin.com/in/shivansh-shrish-tripathi</p>
+    <p class="noscript">This page uses JavaScript for its animations and the interactive network. Shivansh Shrish Tripathi is an AI Engineer in Bengaluru, India, building AI agents, RAG pipelines and MCP servers. LinkedIn: linkedin.com/in/shivansh-shrish-tripathi</p>
   </noscript>
 </body>
 </html>

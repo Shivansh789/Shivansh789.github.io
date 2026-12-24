@@ -1,12 +1,10 @@
 # shivansh789.github.io
 
-Personal site of Shivansh Shrish Tripathi, AI Engineer. The page is a neural network you scroll through.
+Personal site of Shivansh Shrish Tripathi, AI Engineer. The page is a neural network you scroll through and click.
 
 - **3D network** (three.js): each section is a layer, scrolling is a forward pass, and nodes near the cursor light up.
-- **Ask the network**: pick a question and watch specific neurons fire layer by layer, with the camera pulled back to show the whole network side-on. The signal ends at one output neuron: the project that answers the question. Clicking a card elsewhere fires a short cascade through the layers in view.
-- **Project neurons**: click a project to open it.
-- **Attention map**: hover a technology or a project to follow its connections.
-- **Training playground**: a small neural network written from scratch (hand-coded backpropagation and Adam) that trains live in the browser. Pick a dataset, change the architecture, and click the plot to add points.
+- **Explore the network**: what I do, what I build and what I use, as three layers of connected neurons. Click one and the signal travels along its connections, the neurons it reaches fire wave by wave, and the content it leads to opens below with links to hop onward.
+- **Ask the network**: pick a question and watch specific neurons fire layer by layer, with the camera pulled back to show the whole network side-on. The signal ends at one output neuron: the project that answers the question.
 
 Works with the keyboard, has a light and dark theme, respects `prefers-reduced-motion`, and loads nothing from third parties.
 
@@ -25,13 +23,13 @@ npm run build      # static site in dist/
 
 | Path | What it holds |
 |------|---------------|
-| `src/content.js` | All text on the page, including the questions and their signal paths. Edit this to change what it says. |
-| `src/neural/mlp.js` | The network: forward pass, backpropagation, Adam. No dependencies. |
-| `src/neural/data.js` | 2-D datasets and input features. |
-| `src/scene/graph.js` | The network's wiring and signal-path tracing. No 3D library, so it is unit-tested. |
-| `src/scene/network3d.js` | The three.js scene: camera travel, the side-on overview, and firing. |
-| `src/ui/` | Ask-the-network panel, playground, attention map, project cards. |
-| `tests/` | Gradient checks against numerical derivatives, XOR, circle and spiral learning, determinism, and signal paths (every lit neuron is connected from input to output). |
+| `src/content.js` | All text on the page: areas, projects, technologies, and the questions with their signal paths. Edit this to change what it says. |
+| `src/ui/mapgraph.js` | The connection map as data, and how a signal spreads from a clicked neuron. No DOM, so it is unit-tested. |
+| `src/ui/map.js` | The map: boxes, connecting lines, travelling signals, and the content panel. |
+| `src/ui/lab.js` | The "Ask the network" panel. |
+| `src/scene/graph.js` | The 3D network's wiring and signal-path tracing. No 3D library, so it is unit-tested. |
+| `src/scene/network3d.js` | The three.js scene: camera travel, the side-on overview, firing, and the quality levels. |
+| `tests/` | Signal paths (every lit neuron is connected from input to output) and map propagation (areas fire projects then technologies, technologies fire back the other way). |
 
 ## Deploy
 

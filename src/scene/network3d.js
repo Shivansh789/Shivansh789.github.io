@@ -140,7 +140,7 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
   for (let i = 0; i < FIRE_PULSES; i++) firePos[i * 3 + 1] = -9999;
   const fireGeo = new THREE.BufferGeometry();
   fireGeo.setAttribute('position', new THREE.BufferAttribute(firePos, 3));
-  const fireMat = new THREE.PointsMaterial({ size: 1.0, map: tex, transparent: true, depthWrite: false, sizeAttenuation: true });
+  const fireMat = new THREE.PointsMaterial({ size: 0.7, map: tex, transparent: true, depthWrite: false, sizeAttenuation: true });
   const fireFrustumFix = new THREE.Points(fireGeo, fireMat);
   fireFrustumFix.frustumCulled = false;
   scene.add(fireFrustumFix);
@@ -261,7 +261,7 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     // sizes grow when seen from far away so nodes and glow stay visible in the overview
     glowMat.size = 0.6 * (1 + 3.5 * ob);
     pulseMat.size = 0.4 * (1 + 3 * ob);
-    fireMat.size = 1.0 * (1 + 2.2 * ob);
+    fireMat.size = 0.7 * (1 + 2.2 * ob);
     const nodeScale = 1 + 2.3 * ob;
     // stretch the network vertically in the overview so it fills the gap between the text blocks
     const sy = 1 + 0.75 * ob;

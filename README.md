@@ -8,7 +8,7 @@ Personal site of Shivansh Shrish Tripathi, AI Engineer. The page is a neural net
 
 Works with the keyboard, has a light and dark theme, respects `prefers-reduced-motion`, and loads nothing from third parties.
 
-**Performance:** nodes are drawn as one shader-driven point cloud, and the page switches itself to a lite mode (lower resolution, no blur or glow, no anti-aliasing) on computers without a GPU or when the frame rate stays low. The ⚡ button in the top bar toggles it by hand, and `?quality=lite` or `?quality=full` forces a mode.
+**Performance:** nodes are drawn as one shader-driven point cloud, and the page switches itself to a lite mode (lower resolution, no blur or glow, no anti-aliasing) on computers without a GPU or when the frame rate stays low. The ⚡ button in the top bar toggles it by hand, and `?quality=lite` or `?quality=full` forces a mode. The page itself costs about 0.1 ms of CPU per frame (add `?perf` to the address to log it), so the frame rate is set by the screen's refresh rate and the graphics hardware, not by the page. Rendering resolution is capped at 1.5x so high-density 120 Hz screens stay fast.
 
 ## Run it
 

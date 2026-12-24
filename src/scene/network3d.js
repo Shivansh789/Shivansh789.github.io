@@ -25,6 +25,7 @@ function sprite() {
   return new THREE.CanvasTexture(c);
 }
 const smooth = (t) => t * t * (3 - 2 * t);
+const PERF = typeof location !== 'undefined' && location.search.includes('perf'); // ?perf logs per-frame CPU cost to the console
 
 // Machines without a GPU (VDIs, some VMs) render WebGL in software, which is slow.
 function detectSoftwareRenderer() {
@@ -48,7 +49,8 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
   } catch {
     return null; // no WebGL: the page falls back to its CSS background
   }
-  const maxDpr = Math.min(window.devicePixelRatio || 1, 2);
+  // 1.5x is plenty for a soft, glowing background, and it keeps high-density screens fast enough for 120 Hz
+  const maxDpr = Math.min(window.devicePixelRatio || 1, 1.5);
   renderer.setPixelRatio(maxDpr);
 
   const scene = new THREE.Scene();
@@ -344,7 +346,7 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     quality: 0, lock: false, activePulses: PULSES, minFrameMs: 0, ema: 0.016, slowFor: 0, lastRender: 0, born: performance.now(),
   };
 
-  // Quality levels: 0 full, 1 lite (lower resolution, no glow, fewer pulses, 30 fps), 2 minimal (even lower, no ambient pulses, 20 fps).
+  // Quality levels: 0 full, 1 lite (lower resolution, no glow or slabs, fewer pulses), 2 minimal (even lower, no ambient pulses, 30 fps cap).
   function applyQuality(level) {
     state.quality = level;
     renderer.setPixelRatio([maxDpr, Math.min(maxDpr, 0.75), 0.5][level]);
@@ -354,7 +356,7 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     state.activePulses = [PULSES, 40, 0][level];
     pulseGeo.setDrawRange(0, state.activePulses);
     pulsePoints.visible = level < 2;
-    state.minFrameMs = [0, 32, 48][level];
+    state.minFrameMs = [0, 0, 33][level]; // only the minimal level caps the frame rate; lite draws every frame it can
     if (canvas.clientWidth) resize();
     api.onQuality?.(level);
   }
@@ -388,6 +390,7 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     slot.dur = dur;
   }
 
+  const perf = { js: 0, submit: 0, n: 0, since: 0 };
   function frame(time) {
     const nowMs = performance.now();
     const dt = Math.min(0.25, Math.max(0, (time - state.last) / 1000));
@@ -510,6 +513,20 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     }
     spinePacketGeo.attributes.position.needsUpdate = true;
 
+    if (PERF) {
+      const tj = performance.now();
+      renderer.render(scene, camera);
+      const t1 = performance.now();
+      perf.js += tj - nowMs;
+      perf.submit += t1 - tj;
+      perf.n += 1;
+      if (t1 - perf.since > 2000) {
+        console.log(`PERF js=${(perf.js / perf.n).toFixed(2)}ms submit=${(perf.submit / perf.n).toFixed(2)}ms frames=${perf.n} quality=${state.quality}`);
+        perf.js = perf.submit = perf.n = 0;
+        perf.since = t1;
+      }
+      return;
+    }
     renderer.render(scene, camera);
   }
 

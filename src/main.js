@@ -148,6 +148,39 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll('.reveal, .neuron, .project').forEach((el) => io.observe(el));
 
+// ---------------------------------------------------------------- lite mode (smoother on computers without a GPU)
+const perf = $('#perf-toggle');
+function syncPerf() {
+  const lite = scene.quality >= 1;
+  root.classList.toggle('lite', lite);
+  perf.setAttribute('aria-pressed', String(lite));
+  perf.title = lite ? 'Lite mode is on. Click for full effects.' : 'Smoother on slow computers. Click for lite mode.';
+  perf.setAttribute('aria-label', perf.title);
+}
+if (scene) {
+  const forced = new URLSearchParams(location.search).get('quality') || (() => {
+    try {
+      return localStorage.getItem('quality');
+    } catch {
+      return null;
+    }
+  })();
+  scene.onQuality = syncPerf;
+  if (forced === 'lite') scene.setQuality(1);
+  else if (forced === 'full') scene.setQuality(0);
+  perf.hidden = false;
+  perf.addEventListener('click', () => {
+    const next = scene.quality >= 1 ? 0 : 1;
+    scene.setQuality(next);
+    try {
+      localStorage.setItem('quality', next ? 'lite' : 'full');
+    } catch {
+      /* storage unavailable: the choice just won't persist */
+    }
+  });
+  syncPerf();
+}
+
 // ---------------------------------------------------------------- theme toggle
 const toggle = $('#theme-toggle');
 function syncToggle() {

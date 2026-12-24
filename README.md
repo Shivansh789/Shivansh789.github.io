@@ -10,6 +10,8 @@ Personal site of Shivansh Shrish Tripathi, AI Engineer. The page is a neural net
 
 Works with the keyboard, has a light and dark theme, respects `prefers-reduced-motion`, and loads nothing from third parties.
 
+**Performance:** nodes are drawn as one shader-driven point cloud, and the page switches itself to a lite mode (lower resolution, no blur or glow, no anti-aliasing) on computers without a GPU or when the frame rate stays low. The ⚡ button in the top bar toggles it by hand, and `?quality=lite` or `?quality=full` forces a mode.
+
 ## Run it
 
 ```bash

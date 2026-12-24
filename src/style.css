@@ -112,11 +112,11 @@ a:hover { text-decoration: underline; }
 .layer-nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .layer-nav a {
   --act: 0;
-  display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: var(--muted); font-size: 13px;
+  display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-start; gap: 10px; color: var(--muted); font-size: 13px; /* dots stay in one column at the edge; the current label opens to their left */
 }
 .layer-nav a:hover { text-decoration: none; color: var(--text); }
 .layer-nav .lab {
-  display: grid; text-align: right; line-height: 1.2; opacity: calc(0.0 + var(--act));
+  display: grid; text-align: right; line-height: 1.2; opacity: max(0, calc((var(--act) - 0.45) * 1.8)); /* only the current section's label shows */
   transform: translateX(calc((1 - var(--act)) * 8px)); transition: opacity 0.2s;
 }
 .layer-nav .lab small { font: 10px var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -135,7 +135,7 @@ a:hover { text-decoration: underline; }
 .wrap.narrow { max-width: 820px; }
 .eyebrow { font: 12px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
 h1, h2, .lead, .sub, .eyebrow { text-shadow: 0 0 22px var(--bg), 0 0 8px var(--bg); }
-h1 { font-size: clamp(42px, 8vw, 92px); line-height: 1.02; margin: 0 0 22px; letter-spacing: -0.03em; }
+h1 { font-size: clamp(32px, 5.2vw, 62px); line-height: 1.05; margin: 0 0 12px; letter-spacing: -0.03em; }
 h2 { font-size: clamp(28px, 4.5vw, 46px); line-height: 1.1; margin: 0 0 10px; letter-spacing: -0.02em; }
 h3 { margin: 0 0 6px; font-size: 17px; }
 .grad { text-shadow: none; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -285,3 +285,11 @@ h3 { margin: 0 0 6px; font-size: 17px; }
 .lite .node.fired { animation: none; }
 .lite .steps li.lit, .lite .steps li.last { box-shadow: none; }
 .lite .layer-nav .bar { box-shadow: none; }
+
+/* ---------------------------------------------------------------- landing screen: name, then the lab */
+.intro .lead { margin: 0; font-size: clamp(15px, 1.7vw, 18px); max-width: 720px; }
+.intro .eyebrow { margin-bottom: 6px; }
+.lab-title { font-size: clamp(22px, 2.8vw, 30px); margin: 0 0 4px; }
+.lab-sub { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; max-width: 760px; }
+.lab-result .down { margin-left: auto; }
+.lab-wrap { gap: 18px; }

@@ -175,7 +175,7 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
   let events = [];
   const state = {
     progress: 0, pointer: new THREE.Vector2(), smooth: new THREE.Vector2(), camZ: CAMERA_OFFSET, shift: 0,
-    ovTarget: 0, ob: 0, ovDist: 60, running: false, raf: 0, last: 0,
+    ovTarget: 0, ob: 0, ovDist: 60, stretch: 0.3, running: false, raf: 0, last: 0,
     quality: 0, lock: false, activePulses: PULSES, minFrameMs: 0, ema: 0.016, slowFor: 0, lastRender: 0, born: performance.now(),
   };
 
@@ -207,7 +207,8 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     camera.fov = w / h < 0.8 ? 62 : 42; // wider view on portrait phones
     camera.updateProjectionMatrix();
     nodeMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    state.shift = w / h > 1.25 ? -3.4 : 0; // on wide screens the network sits right of the text
+    state.shift = w / h > 1.25 ? -3.4 : 0;
+    state.stretch = w / h < 0.8 ? 2.6 : 0.3; // portrait screens are narrow, so the side-on network is stretched taller // on wide screens the network sits right of the text
     const halfWidth = ((layers - 1) * SPACING) / 2 + 7;
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
     state.ovDist = Math.max(34, halfWidth / tanH);
@@ -264,7 +265,7 @@ export function createScene(canvas, { layers = 6, reducedMotion = false } = {}) 
     fireMat.size = 0.7 * (1 + 2.2 * ob);
     const nodeScale = 1 + 2.3 * ob;
     // stretch the network vertically in the overview so it fills the gap between the text blocks
-    const sy = 1 + 0.75 * ob;
+    const sy = 1 + state.stretch * ob;
     scene.scale.set(1, sy, 1);
     scene.updateMatrixWorld(true);
 

@@ -1,5 +1,5 @@
 import './style.css';
-import { layers, profile, recognition } from './content.js';
+import { labStages, layers, profile, recognition } from './content.js';
 import { createScene } from './scene/network3d.js';
 import { mountLab } from './ui/lab.js';
 import { mountMap } from './ui/map.js';
@@ -45,24 +45,25 @@ function layerFloat() {
 
 // ---------------------------------------------------------------- 3D scene
 const canvas = $('#scene');
-const scene = createScene(canvas, { layers: layers.length, reducedMotion: reduced.matches });
+const scene = createScene(canvas, { layers: labStages.length, reducedMotion: reduced.matches });
 if (!scene) root.classList.add('no-webgl');
 
-const labIndex = layers.findIndex((l) => l.id === 'lab');
+const labIndex = 0; // the landing screen is the lab
 // the map fires the matching neurons in the 3D network too, a short cascade through the layers in view
 const map = mountMap($('#map-root'), $('#map-panel'), {
   reduced: reduced.matches,
   onFire: (id) => {
     if (!scene) return;
-    const l = Math.max(0, layers.findIndex((x) => x.id === 'explore'));
-    scene.fire({ seed: id, from: l, to: Math.min(l + 2, layers.length - 1), stepMs: 380 });
+    const last = labStages.length - 1;
+    const l = Math.round((layerFloat() / (layers.length - 1)) * last);
+    scene.fire({ seed: id, from: l, to: Math.min(l + 2, last), stepMs: 380 });
   },
 });
 const openProject = (id) => {
   document.getElementById('explore').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
   setTimeout(() => map.open(`p:${id}`, { fromLink: true }), reduced.matches ? 0 : 450);
 };
-const lab = mountLab($('#lab-root'), { scene, reduced: reduced.matches, layerCount: layers.length, onOpenProject: openProject });
+const lab = mountLab($('#lab-root'), { scene, reduced: reduced.matches, layerCount: labStages.length, onOpenProject: openProject });
 
 let lastActive = -1;
 function onScroll() {
@@ -114,16 +115,8 @@ nav.addEventListener('click', (e) => {
   document.getElementById(layers[Number(a.dataset.i)].id).scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
 });
 
-let labPlayed = false;
-new IntersectionObserver(
-  (entries) => {
-    if (labPlayed || !entries.some((e) => e.isIntersecting)) return;
-    labPlayed = true;
-    // show once what this section does, unless the visitor has already asked something
-    if (!reduced.matches) setTimeout(() => !lab.hasRun && lab.ask(0), 900);
-  },
-  { threshold: 0.6 },
-).observe($('#lab'));
+// start the first question by itself so visitors see straight away what this does
+if (!reduced.matches) setTimeout(() => !lab.hasRun && !document.hidden && lab.ask(0), 1500);
 
 // ---------------------------------------------------------------- reveal on scroll
 const io = new IntersectionObserver(

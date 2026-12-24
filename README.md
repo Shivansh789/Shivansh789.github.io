@@ -3,8 +3,8 @@
 Personal site of Shivansh Shrish Tripathi, AI Engineer. The page is a neural network you scroll through and click.
 
 - **3D network** (three.js): each section is a layer, scrolling is a forward pass, and nodes near the cursor light up.
+- **Fire the network** (the landing screen): pick a question and watch specific neurons fire layer by layer, with the camera pulled back to show the whole network side-on. The first question starts by itself, so the page shows what it does straight away. The signal ends at one output neuron: the project that answers the question.
 - **Explore the network**: what I do, what I build and what I use, as three layers of connected neurons. Click one and the signal travels along its connections, the neurons it reaches fire wave by wave, and the content it leads to opens below with links to hop onward.
-- **Ask the network**: pick a question and watch specific neurons fire layer by layer, with the camera pulled back to show the whole network side-on. The signal ends at one output neuron: the project that answers the question.
 
 Works with the keyboard, has a light and dark theme, respects `prefers-reduced-motion`, and loads nothing from third parties.
 
@@ -26,7 +26,7 @@ npm run build      # static site in dist/
 | `src/content.js` | All text on the page: areas, projects, technologies, and the questions with their signal paths. Edit this to change what it says. |
 | `src/ui/mapgraph.js` | The connection map as data, and how a signal spreads from a clicked neuron. No DOM, so it is unit-tested. |
 | `src/ui/map.js` | The map: boxes, connecting lines, travelling signals, and the content panel. |
-| `src/ui/lab.js` | The "Ask the network" panel. |
+| `src/ui/lab.js` | The "Fire the network" panel on the landing screen. |
 | `src/scene/graph.js` | The 3D network's wiring and signal-path tracing. No 3D library, so it is unit-tested. |
 | `src/scene/network3d.js` | The three.js scene: camera travel, the side-on overview, firing, and the quality levels. |
 | `tests/` | Signal paths (every lit neuron is connected from input to output) and map propagation (areas fire projects then technologies, technologies fire back the other way). |

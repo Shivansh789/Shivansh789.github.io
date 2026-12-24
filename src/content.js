@@ -14,9 +14,8 @@ export const profile = {
 
 // One entry per page section. The 3D network has one layer per section.
 export const layers = [
-  { id: 'top', label: 'Input', name: 'Hello' },
+  { id: 'top', label: 'Input', name: 'Fire the network' },
   { id: 'explore', label: 'Layer 1', name: 'Explore the network' },
-  { id: 'lab', label: 'Inference', name: 'Ask the network' },
   { id: 'contact', label: 'Output', name: "Let's talk" },
 ];
 
@@ -145,7 +144,7 @@ export const lab = [
     ],
   },
   {
-    q: 'Which stages fail the most this week?',
+    q: 'Which stages fail most?',
     project: 'es',
     steps: [
       '"Which stages fail the most this week?"',
@@ -158,7 +157,7 @@ export const lab = [
     ],
   },
   {
-    q: 'Have we seen this failure before?',
+    q: 'Seen this failure before?',
     project: 'rag',
     steps: [
       '"Have we seen this failure before?"',
@@ -171,7 +170,7 @@ export const lab = [
     ],
   },
   {
-    q: 'Give my agent access to our data',
+    q: 'Give my agent our data',
     project: 'mcp',
     steps: [
       '"Give my agent access to our data"',

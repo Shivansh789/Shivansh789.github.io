@@ -6,6 +6,8 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 export function mountLab(root, { scene, reduced, layerCount, onOpenProject }) {
   root.innerHTML = `
     <div class="lab-top">
+      <h2 class="lab-title">Fire the network</h2>
+      <p class="lab-sub">Pick a question. Specific neurons fire layer by layer, and the signal comes out at the project that answers it.</p>
       <div class="questions" role="group" aria-label="Pick a question to ask the network">
         ${lab.map((l, i) => `<button type="button" class="q" data-i="${i}" aria-pressed="false">${esc(l.q)}</button>`).join('')}
       </div>
@@ -15,7 +17,8 @@ export function mountLab(root, { scene, reduced, layerCount, onOpenProject }) {
         ${Array.from({ length: layerCount }, (_, i) => `<li data-s="${i}"><small>${esc(labStages[i] ?? `Layer ${i + 1}`)}</small><span></span></li>`).join('')}
       </ol>
       <p class="lab-result" aria-live="polite"><span class="res-text">Pick a question to fire the network.</span>
-        <button type="button" class="btn small" data-open hidden></button></p>
+        <button type="button" class="btn small" data-open hidden></button>
+        <a class="btn small down" href="#explore">Explore the network ↓</a></p>
     </div>`;
 
   const buttons = [...root.querySelectorAll('.q')];

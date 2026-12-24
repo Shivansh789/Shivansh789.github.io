@@ -48,7 +48,7 @@ const canvas = $('#scene');
 const scene = createScene(canvas, { layers: labStages.length, reducedMotion: reduced.matches });
 if (!scene) root.classList.add('no-webgl');
 
-const labIndex = 0; // the landing screen is the lab
+const labIndex = layers.findIndex((l) => l.id === 'lab');
 // the map fires the matching neurons in the 3D network too, a short cascade through the layers in view
 const map = mountMap($('#map-root'), $('#map-panel'), {
   reduced: reduced.matches,
@@ -115,8 +115,16 @@ nav.addEventListener('click', (e) => {
   document.getElementById(layers[Number(a.dataset.i)].id).scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
 });
 
-// start the first question by itself so visitors see straight away what this does
-if (!reduced.matches) setTimeout(() => !lab.hasRun && !document.hidden && lab.ask(0), 1500);
+// the first question plays once when the section comes into view, unless the visitor has already asked something
+let labPlayed = false;
+new IntersectionObserver(
+  (entries) => {
+    if (labPlayed || !entries.some((e) => e.isIntersecting)) return;
+    labPlayed = true;
+    if (!reduced.matches) setTimeout(() => !lab.hasRun && lab.ask(0), 900);
+  },
+  { threshold: 0.6 },
+).observe($('#lab'));
 
 // ---------------------------------------------------------------- reveal on scroll
 const io = new IntersectionObserver(

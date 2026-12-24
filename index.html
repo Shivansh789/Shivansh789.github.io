@@ -37,14 +37,17 @@
   </nav>
 
   <main id="main">
-    <section id="top" class="screen lab-screen">
-      <div class="wrap lab-wrap">
-        <div class="intro">
-          <p class="eyebrow">AI Engineer · Bengaluru, India</p>
-          <h1><span class="grad">Shivansh Shrish Tripathi</span></h1>
-          <p class="lead">I build AI agents that do real work on real data: finding why a build failed, answering questions over Elasticsearch, calling tools through MCP.</p>
-        </div>
-        <div id="lab-root" class="lab-root"></div>
+    <section id="top" class="screen hero">
+      <div class="wrap">
+        <p class="eyebrow">AI Engineer · Bengaluru, India</p>
+        <h1>Shivansh<br /><span class="grad">Shrish Tripathi</span></h1>
+        <p class="lead">I build AI agents that do real work on real data: finding the root cause of a failed build, answering questions over Elasticsearch, and calling tools through the Model Context Protocol.</p>
+        <p class="principle"><span>The rule I design around</span> The model decides what to do and explains the result. <strong>Code does the counting.</strong></p>
+        <p class="cta">
+          <a class="btn primary" href="#explore">Explore the network</a>
+          <a class="btn" href="#lab">Fire the network</a>
+        </p>
+        <p class="hint" aria-hidden="true">Scroll to run a forward pass through the network ↓</p>
       </div>
     </section>
 
@@ -52,9 +55,20 @@
       <div class="wrap">
         <p class="eyebrow">Layer 1 · Perception</p>
         <h2>Explore the network</h2>
-        <p class="sub">Everything here is connected: what I do, what I build and what I use. Click a neuron and watch the signal travel, then read what it leads to. The rule I design around: the model decides what to do and explains the result. <strong>Code does the counting.</strong></p>
+        <p class="sub">Everything here is connected: what I do, what I build and what I use. Click a neuron and watch the signal travel, then read what it leads to.</p>
         <div id="map-root"></div>
         <div id="map-panel" class="panel card" hidden role="region" aria-live="polite" aria-label="Details"></div>
+      </div>
+    </section>
+
+    <section id="lab" class="screen lab-screen">
+      <div class="wrap lab-wrap">
+        <div>
+          <p class="eyebrow">Inference · Pick a question</p>
+          <h2>Fire the network</h2>
+          <p class="sub">Pick a question. Specific neurons fire layer by layer, and the signal comes out at one output neuron: the project that answers it.</p>
+        </div>
+        <div id="lab-root" class="lab-root"></div>
       </div>
     </section>
 

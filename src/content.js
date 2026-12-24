@@ -14,8 +14,9 @@ export const profile = {
 
 // One entry per page section. The 3D network has one layer per section.
 export const layers = [
-  { id: 'top', label: 'Input', name: 'Fire the network' },
+  { id: 'top', label: 'Input', name: 'Hello' },
   { id: 'explore', label: 'Layer 1', name: 'Explore the network' },
+  { id: 'lab', label: 'Inference', name: 'Fire the network' },
   { id: 'contact', label: 'Output', name: "Let's talk" },
 ];
 

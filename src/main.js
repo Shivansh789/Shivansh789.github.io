@@ -3,6 +3,7 @@ import { layers, profile, recognition } from './content.js';
 import { createScene } from './scene/network3d.js';
 import { mountAttention } from './ui/attention.js';
 import { mountFocus, mountProjects } from './ui/cards.js';
+import { mountLab } from './ui/lab.js';
 import { mountPlayground } from './ui/playground.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -49,13 +50,26 @@ function layerFloat() {
 
 // ---------------------------------------------------------------- 3D scene
 const canvas = $('#scene');
-const scene = createScene(canvas, { reducedMotion: reduced.matches });
+const scene = createScene(canvas, { layers: layers.length, reducedMotion: reduced.matches });
 if (!scene) root.classList.add('no-webgl');
+
+const labIndex = layers.findIndex((l) => l.id === 'lab');
+function openProject(id) {
+  const head = document.querySelector(`[aria-controls="proj-${id}"]`);
+  if (!head) return;
+  if (head.getAttribute('aria-expanded') !== 'true') head.click();
+  head.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'center' });
+}
+const lab = mountLab($('#lab-root'), { scene, reduced: reduced.matches, layerCount: layers.length, onOpenProject: openProject });
 
 let lastActive = -1;
 function onScroll() {
   const f = layerFloat();
   scene?.setProgress(f / (layers.length - 1));
+  // pull the camera back to show the whole network while the visitor is in the lab section
+  const near = Math.max(0, 1 - Math.abs(f - labIndex) * 1.6);
+  scene?.setOverview(near);
+  if (Math.abs(f - labIndex) > 1.3 && lab.hasRun) lab.deactivate();
   const active = Math.round(f);
   navLinks.forEach((a, i) => {
     const act = Math.exp(-((f - i) ** 2) / 0.35);
@@ -97,6 +111,24 @@ nav.addEventListener('click', (e) => {
   e.preventDefault();
   document.getElementById(layers[Number(a.dataset.i)].id).scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
 });
+
+// ---------------------------------------------------------------- click a neuron: fire a short cascade through the layers in view
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('.neuron, .project-head, .attn td, .attn th');
+  if (!el || !scene) return;
+  const l = Math.round(layerFloat());
+  scene.fire({ seed: `${el.textContent.trim().slice(0, 40)}|${l}`, from: l, to: Math.min(l + 2, layers.length - 1), stepMs: 380 });
+});
+let labPlayed = false;
+new IntersectionObserver(
+  (entries) => {
+    if (labPlayed || !entries.some((e) => e.isIntersecting)) return;
+    labPlayed = true;
+    // show once what this section does, unless the visitor has already asked something
+    if (!reduced.matches) setTimeout(() => !lab.hasRun && lab.ask(0), 900);
+  },
+  { threshold: 0.6 },
+).observe($('#lab'));
 
 // ---------------------------------------------------------------- playground (runs only while visible)
 const playground = mountPlayground($('#playground-root'));

@@ -17,6 +17,7 @@ export const layers = [
   { id: 'top', label: 'Input', name: 'Hello' },
   { id: 'focus', label: 'Layer 1', name: 'What I do' },
   { id: 'projects', label: 'Layer 2', name: 'What I build' },
+  { id: 'lab', label: 'Inference', name: 'Ask the network' },
   { id: 'connections', label: 'Attention', name: 'How it connects' },
   { id: 'playground', label: 'Training', name: 'Playground' },
   { id: 'contact', label: 'Output', name: "Let's talk" },
@@ -122,3 +123,75 @@ export const recognition = {
   ],
   education: 'B.Tech, Electronics and Communication Engineering. Raj Kumar Goel Institute of Technology (AKTU), 2019 to 2022.',
 };
+
+// "Ask the network": each question fires a path of neurons that ends at one project.
+// The seven steps line up with the seven layers of the 3D network.
+export const labStages = ['Input', 'Intent', 'Route', 'Plan', 'Act', 'Combine', 'Output'];
+
+export const lab = [
+  {
+    q: 'Why did my build fail?',
+    project: 'log',
+    steps: [
+      '"Why did my build fail?"',
+      'Diagnose a failure',
+      'Log analysis',
+      "Split the log to fit the model's context window",
+      'Analyse the chunks in parallel',
+      'Reduce to one failure report',
+      'Root cause, evidence and a likely fix',
+    ],
+  },
+  {
+    q: 'Which stages fail the most this week?',
+    project: 'es',
+    steps: [
+      '"Which stages fail the most this week?"',
+      'Pipeline metrics',
+      'Stage and pipeline tools',
+      'Resolve the time window',
+      'Query Elasticsearch',
+      'Python computes every number',
+      'A table of failure rates and top failing stages',
+    ],
+  },
+  {
+    q: 'Have we seen this failure before?',
+    project: 'rag',
+    steps: [
+      '"Have we seen this failure before?"',
+      'Find similar incidents',
+      'Retrieval',
+      'Embed the failure',
+      'Search past bugs in ChromaDB',
+      'Rank the closest matches',
+      'Similar failures, owning teams and past fixes',
+    ],
+  },
+  {
+    q: 'Give my agent access to our data',
+    project: 'mcp',
+    steps: [
+      '"Give my agent access to our data"',
+      'Expose data to agents',
+      'MCP server',
+      'Define typed tools',
+      'Search, lookup and ticket tools',
+      'Keep session context across turns',
+      'An agent that calls tools and gets structured results',
+    ],
+  },
+  {
+    q: 'Is my agent making things up?',
+    project: 'quality',
+    steps: [
+      '"Is my agent making things up?"',
+      'Evaluate an agent',
+      'Tracing',
+      'Score every run',
+      'Langfuse traces, DeepEval scores',
+      'Compare RAG against MCP retrieval',
+      'Scores for relevance, grounding and hallucination',
+    ],
+  },
+];
